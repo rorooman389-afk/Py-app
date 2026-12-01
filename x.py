@@ -76,7 +76,7 @@ current_time = now.strftime("%H:%M:%S")
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+    @import url('[https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap](https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap)');
     html, body, [class*='css'], [data-testid='stAppViewContainer'] {
         font-family: 'Tajawal', sans-serif !important;
         direction: rtl;
@@ -599,6 +599,3 @@ if lines:
       st.error("❌ الرمز المدخل غير صحيح. يرجى المحاولة مجدداً.")
 else:
   st.info("لا توجد سجلات مسجلة حتى الآن.")
-```[cite: 2]
-
-<FollowUp label="هل تود إجراء أي تعديل إضافي على النافذة الرئيسية أو نافذة الإضافة؟" query="أضف تعديلاً إضافياً على النافذة الرئيسية أو نافذة إضافة تعزيز أو مخالفة."/>
