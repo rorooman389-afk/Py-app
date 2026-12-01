@@ -3,7 +3,7 @@ import os
 import streamlit as st
 
 st.set_page_config(
-    page_title="نظام السجل المدرسي", page_icon="🇴🇲", layout="centered"
+    page_title="نظام السجل المدرسي", page_icon="OM", layout="centered"
 )
 
 if "show_balloons" not in st.session_state:
@@ -55,37 +55,37 @@ st.markdown(
     @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
     html, body, [class*='css'], [data-testid='stAppViewContainer'] {
         font-family: 'Tajawal', sans-serif !important;
-        direction: rtl; 
-        text-align: right; 
+        direction: rtl;
+        text-align: right;
         background-color: #e8f0fe !important;
     }
     #MainMenu, footer {visibility: hidden;}
     [data-testid='stHeader'] {background: transparent !important;}
     .official-header {
         background: linear-gradient(135deg, #0d3b66 0%, #1d63b8 100%);
-        padding: 25px; 
-        border-radius: 18px; 
-        text-align: center; 
+        padding: 25px;
+        border-radius: 18px;
+        text-align: center;
         color: white;
-        margin-bottom: 22px; 
+        margin-bottom: 22px;
         border-bottom: 4px solid #d4af37;
     }
     .official-header .emblem-badge {
-        font-size: 32px; 
+        font-size: 32px;
         background: rgba(255, 255, 255, 0.15);
-        width: 68px; 
-        height: 68px; 
-        line-height: 68px; 
+        width: 68px;
+        height: 68px;
+        line-height: 68px;
         border-radius: 50%;
-        margin: 0 auto 12px auto; 
+        margin: 0 auto 12px auto;
         display: block;
         border: 1.5px solid rgba(212, 175, 55, 0.65);
     }
     .glass-record-card {
-        background: rgba(255, 255, 255, 0.8); 
+        background: rgba(255, 255, 255, 0.85);
         padding: 15px 20px;
-        border-radius: 15px; 
-        margin-bottom: 12px; 
+        border-radius: 15px;
+        margin-bottom: 12px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
     .border-positive {border-right: 5px solid #10b981;}
@@ -136,4 +136,140 @@ def render_card(line_text):
     else:
       st.markdown(
           f"<div class='glass-record-card border-neutral'>{line_text}</div>",
-          unsafe_
+          unsafe_allow_html=True,
+      )
+  except Exception:
+    st.markdown(
+        f"<div class='glass-record-card border-neutral'>{line_text}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+violations_count = 0
+reinforcements_count = 0
+data = ""
+
+if os.path.exists("R.txt"):
+  with open("R.txt", "r", encoding="utf-8") as f:
+    data = f.read()
+  for line in data.splitlines():
+    if "النوع: مخالفة" in line:
+      violations_count += 1
+    elif "النوع: تعزيز" in line:
+      reinforcements_count += 1
+
+total_records = violations_count + reinforcements_count
+
+col1, col2, col3 = st.columns(3)
+col1.metric(label="📊 إجمالي السجلات", value=total_records)
+col2.metric(label="🌟 التعزيزات", value=reinforcements_count)
+col3.metric(label="⚠️ المخالفات", value=violations_count)
+
+st.write("")
+
+oman_tz = timezone(timedelta(hours=4))
+now = datetime.now(oman_tz)
+current_date = now.strftime("%Y-%m-%d")
+current_time = now.strftime("%H:%M:%S")
+
+st.info(f"📅 التاريخ الحالي: {current_date} | ⏰ الساعة الحالية: {current_time}")
+
+with st.form("data_form", clear_on_submit=True):
+  st.markdown("#### 📝 تسجيل بيان جديد (محمي بكلمة مرور)")
+
+  col_f1, col_f2, col_f3 = st.columns(3)
+  with col_f1:
+    record_type = st.selectbox("نوع السجل", ["تعزيز", "مخالفة"])
+  with col_f2:
+    student_id = st.text_input("معرف / اسم الطالب")
+  with col_f3:
+    student_class = st.text_input("الفصل الدراسي (مثال: 10/2)")
+
+  details = st.text_area("التفاصيل والملاحظات")
+  add_pin = st.text_input("أدخل رمز الحماية للإضافة:", type="password")
+
+  submitted = st.form_submit_button("💾 حفظ السجل", use_container_width=True)
+
+  if submitted:
+    if add_pin != "1234":
+      st.error("رمز الحماية للإضافة غير صحيحة")
+    elif student_id.strip() and student_class.strip() and details.strip():
+      clean_id = student_id.replace("|", "/").strip()
+      clean_class = student_class.replace("|", "/").strip()
+      clean_details = details.replace("\n", " ").replace("|", "-").strip()
+      new_entry = (
+          f"النوع: {record_type} | المعرف: {clean_id} | التفاصيل:"
+          f" {clean_details} | التاريخ: {current_date} | الساعة: {current_time}"
+          f" | الفصل: {clean_class}\n"
+      )
+
+      with open("R.txt", "a", encoding="utf-8") as f:
+        f.write(new_entry)
+
+      if record_type == "تعزيز":
+        st.session_state.show_balloons = True
+      elif record_type == "مخالفة":
+        st.session_state.show_rain = True
+
+      st.success("✅ تم حفظ السجل بنجاح!")
+      st.rerun()
+    else:
+      st.warning("⚠️ يرجى تعبئة جميع الحقول قبل الحفظ.")
+
+st.markdown("---")
+st.markdown("#### 📋 السجلات المسجلة")
+
+lines = [line for line in data.splitlines() if line.strip()]
+
+if lines:
+  for line in reversed(lines):
+    render_card(line)
+
+  st.markdown("")
+  st.download_button(
+      label="📥 تحميل ملف السجلات (TXT)",
+      data=data,
+      file_name="school_records.txt",
+      mime="text/plain",
+      use_container_width=True,
+  )
+
+  st.markdown("")
+  with st.expander("🔒 إدارة وحذف السجلات (محمية بكلمة مرور 2013)"):
+    entered_pin = st.text_input(
+        "أدخل رمز الحماية (PIN):", type="password", key="admin_pin_input"
+    )
+
+    if entered_pin == "2013":
+      st.success("✅ تم فتح لوحة التحكم بنجاح!")
+      selected_to_delete = st.selectbox(
+          "اختر السجل المراد حذفه:",
+          options=lines,
+          format_func=lambda x: x[:70] + "..." if len(x) > 70 else x,
+      )
+
+      col_d1, col_d2 = st.columns(2)
+      with col_d1:
+        if st.button(
+            "حذف السجل المحدد", type="primary", use_container_width=True
+        ):
+          updated_lines = [l for l in lines if l != selected_to_delete]
+          with open("R.txt", "w", encoding="utf-8") as f:
+            f.write("\n".join(updated_lines) + ("\n" if updated_lines else ""))
+          st.success("تم حذف السجل المحدد بنجاح!")
+          st.rerun()
+
+      with col_d2:
+        if st.button(
+            "حذف ملف السجلات بالكامل",
+            type="secondary",
+            use_container_width=True,
+        ):
+          if os.path.exists("R.txt"):
+            os.remove("R.txt")
+            st.success("تم حذف ملف السجلات بالكامل!")
+            st.rerun()
+    elif entered_pin:
+      st.error("❌ الرمز المدخل غير صحيح. يرجى المحاولة مجدداً.")
+else:
+  st.info("لا توجد سجلات مسجلة حتى الآن.")
