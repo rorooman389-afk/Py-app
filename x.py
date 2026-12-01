@@ -14,6 +14,8 @@ if "show_rain" not in st.session_state:
   st.session_state.show_rain = False
 if "flash_msg" not in st.session_state:
   st.session_state.flash_msg = None
+if "active_window" not in st.session_state:
+  st.session_state.active_window = "النافذة الرئيسية"
 
 
 def get_secret_pin(key_name, default_pin):
@@ -25,6 +27,7 @@ def get_secret_pin(key_name, default_pin):
   return os.getenv(key_name, default_pin)
 
 
+ADD_PIN = get_secret_pin("ADD_PIN", "1234")
 ADMIN_PIN = get_secret_pin("ADMIN_PIN", "2013")
 
 if st.session_state.show_balloons:
@@ -225,6 +228,7 @@ st.markdown(
         font-weight: 700;
     }
 
+    div[data-testid='stFormSubmitButton'] > button,
     button[kind='primary'] {
         background-color: #002546 !important;
         color: #FFFFFF !important;
@@ -232,12 +236,37 @@ st.markdown(
         border-radius: 8px !important;
         font-weight: 700 !important;
     }
+    div[data-testid='stFormSubmitButton'] > button:hover,
     button[kind='primary']:hover {
         background-color: #0D3B66 !important;
     }
     </style>
     """,
     unsafe_allow_html=True,
+)
+
+window_choice = st.radio(
+    "اختر النافذة:",
+    ["النافذة الرئيسية", "إضافة تعزيز أو مخالفة"],
+    index=0
+    if st.session_state.active_window == "النافذة الرئيسية"
+    else 1,
+    horizontal=True,
+)
+st.session_state.active_window = window_choice
+
+is_add_window = st.session_state.active_window == "إضافة تعزيز أو مخالفة"
+hero_heading = (
+    "إضافة تعزيز أو مخالفة مدرسية جديدة"
+    if is_add_window
+    else "لوحة تحليلات وتقارير السجل المدرسي"
+)
+hero_subtext = (
+    "نافذة مخصصة لتوثيق التعزيزات الإيجابية والمخالفات السلوكية بدقة وفق"
+    " الهوية المعتمدة."
+    if is_add_window
+    else "مؤشرات الأداء السلوكي وتوزيع السجلات والبطاقات المسجلة للفصل"
+    " الدراسي."
 )
 
 st.markdown(
@@ -257,8 +286,8 @@ st.markdown(
 
     <div class='moe-hero-bar'>
         <div>
-            <h2 class='moe-hero-h2'>لوحة تحليلات وتقارير السجل المدرسي</h2>
-            <p class='moe-hero-p'>النافذة الرئيسية لعرض المؤشرات وتوزيع السجلات والبطاقات المسجلة.</p>
+            <h2 class='moe-hero-h2'>{hero_heading}</h2>
+            <p class='moe-hero-p'>{hero_subtext}</p>
         </div>
     </div>
     """,
@@ -344,78 +373,158 @@ k4.metric(label="🚨 مخالفات جسيمة", value=high_severity_count)
 
 st.write("")
 
-left_col, right_col = st.columns([7, 5])
+if is_add_window:
+  with st.form("data_form", clear_on_submit=True):
+    st.markdown(
+        "<div class='moe-panel-title'>👤 بيانات الطالب ونوع البيان</div>",
+        unsafe_allow_html=True,
+    )
 
-with left_col:
-  pos_pct = (
-      round((reinforcements_count / total_records) * 100) if total_records else 0
-  )
-  neg_pct = (
-      round((violations_count / total_records) * 100) if total_records else 0
-  )
-  st.markdown(
-      f"""
-      <div class='moe-panel'>
-          <div class='moe-panel-title'>📊 توزيع السجلات حسب النوع</div>
-          <div class='moe-bar-row'>
-              <div class='moe-bar-meta'>
-                  <span>🌟 التعزيزات الإيجابية</span>
-                  <span><strong>{reinforcements_count}</strong> ({pos_pct}%)</span>
-              </div>
-              <div class='moe-bar-track'>
-                  <div class='moe-bar-fill' style='width: {pos_pct}%; background: #006C4E;'></div>
-              </div>
-          </div>
-          <div class='moe-bar-row' style='margin-bottom: 0;'>
-              <div class='moe-bar-meta'>
-                  <span>⚠️ المخالفات السلوكية</span>
-                  <span><strong>{violations_count}</strong> ({neg_pct}%)</span>
-              </div>
-              <div class='moe-bar-track'>
-                  <div class='moe-bar-fill' style='width: {neg_pct}%; background: #BA1A1A;'></div>
-              </div>
-          </div>
-      </div>
-      """,
-      unsafe_allow_html=True,
-  )
+    col_f1, col_f2, col_f3 = st.columns(3)
+    with col_f1:
+      record_type = st.selectbox("نوع السجل *", ["تعزيز", "مخالفة"])
+    with col_f2:
+      student_id = st.text_input(
+          "معرف / اسم الطالب *", placeholder="مثال: سالم بن حمد البلوشي"
+      )
+    with col_f3:
+      student_class = st.text_input("الفصل الدراسي *", placeholder="مثال: 10/2")
 
-with right_col:
-  st.markdown(
-      f"""
-      <div class='moe-panel'>
-          <div class='moe-panel-title'>🎯 توزيع المخالفات حسب درجة الخطورة</div>
-          <div class='moe-bar-row'>
-              <div class='moe-bar-meta'>
-                  <span>بسيطة</span>
-                  <span><strong>{low_severity_count}</strong></span>
-              </div>
-              <div class='moe-bar-track'>
-                  <div class='moe-bar-fill' style='width: {min(100, low_severity_count * 10)}%; background: #002546;'></div>
-              </div>
-          </div>
-          <div class='moe-bar-row'>
-              <div class='moe-bar-meta'>
-                  <span>متوسطة</span>
-                  <span><strong>{medium_severity_count}</strong></span>
-              </div>
-              <div class='moe-bar-track'>
-                  <div class='moe-bar-fill' style='width: {min(100, medium_severity_count * 15)}%; background: #9B4500;'></div>
-              </div>
-          </div>
-          <div class='moe-bar-row' style='margin-bottom: 0;'>
-              <div class='moe-bar-meta'>
-                  <span>جسيمة</span>
-                  <span><strong>{high_severity_count}</strong></span>
-              </div>
-              <div class='moe-bar-track'>
-                  <div class='moe-bar-fill' style='width: {min(100, high_severity_count * 20)}%; background: #BA1A1A;'></div>
-              </div>
-          </div>
-      </div>
-      """,
-      unsafe_allow_html=True,
-  )
+    st.markdown(
+        "<div class='moe-panel-title' style='margin-top: 18px;'>📝 وصف الواقعة ورمز التحقق</div>",
+        unsafe_allow_html=True,
+    )
+    details = st.text_area(
+        "تفاصيل الواقعة والملاحظات *",
+        height=110,
+        placeholder=(
+            "اكتب وصفاً موضوعياً ودقيقاً لما حدث، مع ذكر مكان الواقعة والإجراء"
+            " أو التعزيز..."
+        ),
+    )
+
+    col_p1, col_p2 = st.columns(2)
+    with col_p1:
+      severity_level = st.selectbox(
+          "درجة المتابعة / الخطورة",
+          [
+              "بسيطة — تنبيه وتوجيه مباشر",
+              "متوسطة — إشعار ولي الأمر",
+              "جسيمة — إحالة للإدارة",
+          ],
+      )
+    with col_p2:
+      add_pin = st.text_input("رمز الحماية للإضافة *", type="password")
+
+    submitted = st.form_submit_button(
+        "💾 حفظ وتسجيل البيان", use_container_width=True
+    )
+
+    if submitted:
+      if add_pin != ADD_PIN:
+        st.error("رمز الحماية للإضافة غير صحيح.")
+      elif student_id.strip() and student_class.strip() and details.strip():
+        clean_id = student_id.replace("|", "/").strip()
+        clean_class = student_class.replace("|", "/").strip()
+        clean_details = (
+            f"{details.replace(chr(10), ' ').replace('|', '-').strip()} [{severity_level}]"
+        )
+
+        new_entry = (
+            f"النوع: {record_type} | المعرف: {clean_id} | التفاصيل:"
+            f" {clean_details} | التاريخ: {current_date} | الساعة:"
+            f" {current_time} | الفصل: {clean_class}\n"
+        )
+
+        with open(FILE_PATH, "a", encoding="utf-8") as f:
+          f.write(new_entry)
+
+        if record_type == "تعزيز":
+          st.session_state.show_balloons = True
+        elif record_type == "مخالفة":
+          st.session_state.show_rain = True
+
+        st.session_state.flash_msg = (
+            "✅ تم حفظ وتسجيل البيان في سجل الطالب بنجاح."
+        )
+        st.rerun()
+      else:
+        st.warning("⚠️ يرجى تعبئة جميع الحقول الإلزامية قبل الحفظ.")
+else:
+  left_col, right_col = st.columns([7, 5])
+
+  with left_col:
+    pos_pct = (
+        round((reinforcements_count / total_records) * 100)
+        if total_records
+        else 0
+    )
+    neg_pct = (
+        round((violations_count / total_records) * 100) if total_records else 0
+    )
+    st.markdown(
+        f"""
+        <div class='moe-panel'>
+            <div class='moe-panel-title'>📊 توزيع السجلات حسب النوع</div>
+            <div class='moe-bar-row'>
+                <div class='moe-bar-meta'>
+                    <span>🌟 التعزيزات الإيجابية</span>
+                    <span><strong>{reinforcements_count}</strong> ({pos_pct}%)</span>
+                </div>
+                <div class='moe-bar-track'>
+                    <div class='moe-bar-fill' style='width: {pos_pct}%; background: #006C4E;'></div>
+                </div>
+            </div>
+            <div class='moe-bar-row' style='margin-bottom: 0;'>
+                <div class='moe-bar-meta'>
+                    <span>⚠️ المخالفات السلوكية</span>
+                    <span><strong>{violations_count}</strong> ({neg_pct}%)</span>
+                </div>
+                <div class='moe-bar-track'>
+                    <div class='moe-bar-fill' style='width: {neg_pct}%; background: #BA1A1A;'></div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+  with right_col:
+    st.markdown(
+        f"""
+        <div class='moe-panel'>
+            <div class='moe-panel-title'>🎯 توزيع المخالفات حسب درجة الخطورة</div>
+            <div class='moe-bar-row'>
+                <div class='moe-bar-meta'>
+                    <span>بسيطة</span>
+                    <span><strong>{low_severity_count}</strong></span>
+                </div>
+                <div class='moe-bar-track'>
+                    <div class='moe-bar-fill' style='width: {min(100, low_severity_count * 10)}%; background: #002546;'></div>
+                </div>
+            </div>
+            <div class='moe-bar-row'>
+                <div class='moe-bar-meta'>
+                    <span>متوسطة</span>
+                    <span><strong>{medium_severity_count}</strong></span>
+                </div>
+                <div class='moe-bar-track'>
+                    <div class='moe-bar-fill' style='width: {min(100, medium_severity_count * 15)}%; background: #9B4500;'></div>
+                </div>
+            </div>
+            <div class='moe-bar-row' style='margin-bottom: 0;'>
+                <div class='moe-bar-meta'>
+                    <span>جسيمة</span>
+                    <span><strong>{high_severity_count}</strong></span>
+                </div>
+                <div class='moe-bar-track'>
+                    <div class='moe-bar-fill' style='width: {min(100, high_severity_count * 20)}%; background: #BA1A1A;'></div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 st.markdown("---")
 st.markdown("### 📋 السجلات المسجلة")
@@ -492,4 +601,4 @@ else:
   st.info("لا توجد سجلات مسجلة حتى الآن.")
 ```[cite: 2]
 
-<FollowUp label="ما التعديل الذي تود إضافته على هذه النافذة الرئيسية؟" query="أضف تعديلاً محدداً على النافذة الرئيسية للسجل المدرسي."/>
+<FollowUp label="هل تود إجراء أي تعديل إضافي على النافذة الرئيسية أو نافذة الإضافة؟" query="أضف تعديلاً إضافياً على النافذة الرئيسية أو نافذة إضافة تعزيز أو مخالفة."/>
