@@ -49,18 +49,18 @@ if st.session_state.show_rain:
             animation: rain-fall 2.8s linear forwards;
         }
         </style>
-        <div class="rain-drop" style="left: 8%; animation-delay: 0.0s;">💧</div>
-        <div class="rain-drop" style="left: 18%; animation-delay: 0.3s;">🌧️</div>
-        <div class="rain-drop" style="left: 28%; animation-delay: 0.1s;">💧</div>
-        <div class="rain-drop" style="left: 38%; animation-delay: 0.5s;">💧</div>
-        <div class="rain-drop" style="left: 48%; animation-delay: 0.2s;">🌧️</div>
-        <div class="rain-drop" style="left: 58%; animation-delay: 0.4s;">💧</div>
-        <div class="rain-drop" style="left: 68%; animation-delay: 0.1s;">💧</div>
-        <div class="rain-drop" style="left: 78%; animation-delay: 0.6s;">🌧️</div>
-        <div class="rain-drop" style="left: 88%; animation-delay: 0.2s;">💧</div>
-        <div class="rain-drop" style="left: 14%; animation-delay: 0.7s;">💧</div>
-        <div class="rain-drop" style="left: 44%; animation-delay: 0.8s;">💧</div>
-        <div class="rain-drop" style="left: 74%; animation-delay: 0.9s;">💧</div>
+        <div class='rain-drop' style='left: 8%; animation-delay: 0.0s;'>💧</div>
+        <div class='rain-drop' style='left: 18%; animation-delay: 0.3s;'>🌧️</div>
+        <div class='rain-drop' style='left: 28%; animation-delay: 0.1s;'>💧</div>
+        <div class='rain-drop' style='left: 38%; animation-delay: 0.5s;'>💧</div>
+        <div class='rain-drop' style='left: 48%; animation-delay: 0.2s;'>🌧️</div>
+        <div class='rain-drop' style='left: 58%; animation-delay: 0.4s;'>💧</div>
+        <div class='rain-drop' style='left: 68%; animation-delay: 0.1s;'>💧</div>
+        <div class='rain-drop' style='left: 78%; animation-delay: 0.6s;'>🌧️</div>
+        <div class='rain-drop' style='left: 88%; animation-delay: 0.2s;'>💧</div>
+        <div class='rain-drop' style='left: 14%; animation-delay: 0.7s;'>💧</div>
+        <div class='rain-drop' style='left: 44%; animation-delay: 0.8s;'>💧</div>
+        <div class='rain-drop' style='left: 74%; animation-delay: 0.9s;'>💧</div>
         """,
       unsafe_allow_html=True,
   )
@@ -72,20 +72,20 @@ current_date = now.strftime("%Y-%m-%d")
 current_time = now.strftime("%H:%M:%S")
 
 st.markdown(
-    f"""
+    """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
-    html, body, [class*='css'], [data-testid='stAppViewContainer'] {{
+    html, body, [class*='css'], [data-testid='stAppViewContainer'] {
         font-family: 'Tajawal', sans-serif !important;
         direction: rtl;
         text-align: right;
         background-color: #F9F9FD !important;
         color: #1A1C1F;
-    }}
-    #MainMenu, footer {{visibility: hidden;}}
-    [data-testid='stHeader'] {{background: transparent !important;}}
+    }
+    #MainMenu, footer {visibility: hidden;}
+    [data-testid='stHeader'] {background: transparent !important;}
 
-    .moe-header {{
+    .moe-header {
         background: linear-gradient(135deg, #002546 0%, #0D3B66 60%, #125DB2 100%);
         color: #FFFFFF;
         padding: 20px 24px;
@@ -93,20 +93,20 @@ st.markdown(
         border-bottom: 4px solid #D4AF37;
         margin-bottom: 24px;
         box-shadow: 0 6px 18px rgba(0, 37, 70, 0.12);
-    }}
-    .moe-header-top {{
+    }
+    .moe-header-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 12px;
-    }}
-    .moe-brand {{
+    }
+    .moe-brand {
         display: flex;
         align-items: center;
         gap: 14px;
-    }}
-    .moe-emblem {{
+    }
+    .moe-emblem {
         width: 52px;
         height: 52px;
         border-radius: 50%;
@@ -117,25 +117,25 @@ st.markdown(
         justify-content: center;
         font-size: 24px;
         flex-shrink: 0;
-    }}
-    .moe-sub {{
+    }
+    .moe-sub {
         font-size: 12px;
         font-weight: 500;
         color: #A4C9FC;
         display: block;
-    }}
-    .moe-title {{
+    }
+    .moe-title {
         font-size: 22px;
         font-weight: 800;
         margin: 2px 0 0 0;
         color: #FFFFFF;
-    }}
-    .moe-desc {{
+    }
+    .moe-desc {
         font-size: 14px;
         color: #E2E2E6;
         margin: 10px 0 0 0;
-    }}
-    .moe-date-chip {{
+    }
+    .moe-date-chip {
         background: #002546;
         border: 1px solid rgba(164, 201, 252, 0.35);
         border-radius: 8px;
@@ -143,9 +143,17 @@ st.markdown(
         font-size: 13px;
         font-weight: 700;
         color: #FFFFFF;
-    }}
+    }
 
-    .moe-section-title {{
+    .moe-section-title {
         font-size: 18px;
         font-weight: 700;
-        color
+        color: #002546;
+        border-bottom: 1px solid #DFE2EC;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+    }
+
+    .glass-record-card {
+        background: #FFFFFF;
+        
