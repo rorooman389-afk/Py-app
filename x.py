@@ -3,13 +3,28 @@ import os
 import streamlit as st
 
 st.set_page_config(
-    page_title="نظام السجل المدرسي", page_icon="OM", layout="centered"
+    page_title="نظام السجل المدرسي", page_icon="🇴🇲", layout="centered"
 )
 
 if "show_balloons" not in st.session_state:
   st.session_state.show_balloons = False
 if "show_rain" not in st.session_state:
   st.session_state.show_rain = False
+if "flash_msg" not in st.session_state:
+  st.session_state.flash_msg = None
+
+
+def get_secret_pin(key_name, default_pin):
+  try:
+    if key_name in st.secrets:
+      return str(st.secrets[key_name])
+  except Exception:
+    pass
+  return os.getenv(key_name, default_pin)
+
+
+ADD_PIN = get_secret_pin("ADD_PIN", "1234")
+ADMIN_PIN = get_secret_pin("ADMIN_PIN", "2013")
 
 if st.session_state.show_balloons:
   st.balloons()
@@ -103,6 +118,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+if st.session_state.flash_msg:
+  st.success(st.session_state.flash_msg)
+  st.session_state.flash_msg = None
+
 
 def render_card(line_text):
   try:
@@ -191,16 +210,14 @@ with st.form("data_form", clear_on_submit=True):
   submitted = st.form_submit_button("💾 حفظ السجل", use_container_width=True)
 
   if submitted:
-    if add_pin != "1234":
-      st.error("رمز الحماية للإضافة غير صحيحة")
+    if add_pin != ADD_PIN:
+      st.error("رمز الحماية للإضافة غير صحيح")
     elif student_id.strip() and student_class.strip() and details.strip():
-      clean_id = student_id.replace("|", "/").strip()
-      clean_class = student_class.replace("|", "/").strip()
-      clean_details = details.replace("\n", " ").replace("|", "-").strip()
+      clean_details = details.replace("\n", " ").strip()
       new_entry = (
-          f"النوع: {record_type} | المعرف: {clean_id} | التفاصيل:"
+          f"النوع: {record_type} | المعرف: {student_id.strip()} | التفاصيل:"
           f" {clean_details} | التاريخ: {current_date} | الساعة: {current_time}"
-          f" | الفصل: {clean_class}\n"
+          f" | الفصل: {student_class.strip()}\n"
       )
 
       with open("R.txt", "a", encoding="utf-8") as f:
@@ -211,7 +228,7 @@ with st.form("data_form", clear_on_submit=True):
       elif record_type == "مخالفة":
         st.session_state.show_rain = True
 
-      st.success("✅ تم حفظ السجل بنجاح!")
+      st.session_state.flash_msg = "✅ تم حفظ السجل بنجاح!"
       st.rerun()
     else:
       st.warning("⚠️ يرجى تعبئة جميع الحقول قبل الحفظ.")
@@ -235,12 +252,12 @@ if lines:
   )
 
   st.markdown("")
-  with st.expander("🔒 إدارة وحذف السجلات (محمية بكلمة مرور 2013)"):
+  with st.expander("🔒 إدارة وحذف السجلات"):
     entered_pin = st.text_input(
         "أدخل رمز الحماية (PIN):", type="password", key="admin_pin_input"
     )
 
-    if entered_pin == "2013":
+    if entered_pin == ADMIN_PIN:
       st.success("✅ تم فتح لوحة التحكم بنجاح!")
       selected_to_delete = st.selectbox(
           "اختر السجل المراد حذفه:",
@@ -248,27 +265,28 @@ if lines:
           format_func=lambda x: x[:70] + "..." if len(x) > 70 else x,
       )
 
-      col_d1, col_d2 = st.columns(2)
-      with col_d1:
-        if st.button(
-            "حذف السجل المحدد", type="primary", use_container_width=True
-        ):
-          updated_lines = [l for l in lines if l != selected_to_delete]
-          with open("R.txt", "w", encoding="utf-8") as f:
-            f.write("\n".join(updated_lines) + ("\n" if updated_lines else ""))
-          st.success("تم حذف السجل المحدد بنجاح!")
-          st.rerun()
+      if st.button("حذف السجل المحدد", type="primary", use_container_width=True):
+        updated_lines = [l for l in lines if l != selected_to_delete]
+        with open("R.txt", "w", encoding="utf-8") as f:
+          f.write("\n".join(updated_lines) + ("\n" if updated_lines else ""))
+        st.session_state.flash_msg = "تم حذف السجل المحدد بنجاح!"
+        st.rerun()
 
-      with col_d2:
-        if st.button(
-            "حذف ملف السجلات بالكامل",
-            type="secondary",
-            use_container_width=True,
-        ):
-          if os.path.exists("R.txt"):
-            os.remove("R.txt")
-            st.success("تم حذف ملف السجلات بالكامل!")
-            st.rerun()
+      st.markdown("---")
+      confirm_delete_all = st.checkbox(
+          "أؤكد رغبتي في حذف ملف السجلات بالكامل نهائياً",
+          key="confirm_delete_all_cb",
+      )
+      if st.button(
+          "حذف ملف السجلات بالكامل",
+          type="secondary",
+          use_container_width=True,
+          disabled=not confirm_delete_all,
+      ):
+        if os.path.exists("R.txt"):
+          os.remove("R.txt")
+        st.session_state.flash_msg = "تم حذف ملف السجلات بالكامل!"
+        st.rerun()
     elif entered_pin:
       st.error("❌ الرمز المدخل غير صحيح. يرجى المحاولة مجدداً.")
 else:
