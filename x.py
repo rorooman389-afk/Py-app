@@ -76,7 +76,7 @@ current_time = now.strftime("%H:%M:%S")
 st.markdown(
     """
     <style>
-    @import url('[https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap](https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap)');
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
     html, body, [class*='css'], [data-testid='stAppViewContainer'] {
         font-family: 'Tajawal', sans-serif !important;
         direction: rtl;
@@ -93,7 +93,7 @@ st.markdown(
         padding: 18px 24px;
         border-radius: 12px;
         border-bottom: 4px solid #D4AF37;
-        margin-bottom: 24px;
+        margin-bottom: 18px;
         box-shadow: 0 4px 14px rgba(0, 37, 70, 0.12);
     }
     .moe-dash-top {
@@ -140,6 +140,15 @@ st.markdown(
         font-size: 13px;
         font-weight: 700;
         color: #FFFFFF;
+    }
+
+    .moe-switcher-bar {
+        background: #FFFFFF;
+        border: 1px solid #C3C6D0;
+        border-radius: 14px;
+        padding: 10px 14px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(26, 28, 31, 0.04);
     }
 
     .moe-hero-bar {
@@ -245,15 +254,54 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-window_choice = st.radio(
-    "اختر النافذة:",
-    ["النافذة الرئيسية", "إضافة تعزيز أو مخالفة"],
-    index=0
-    if st.session_state.active_window == "النافذة الرئيسية"
-    else 1,
-    horizontal=True,
+st.markdown(
+    f"""
+    <div class='moe-dash-header'>
+        <div class='moe-dash-top'>
+            <div class='moe-dash-brand'>
+                <div class='moe-dash-emblem'>🇴🇲</div>
+                <div>
+                    <span class='moe-dash-sub'>سلطنة عمان — وزارة التعليم</span>
+                    <h1 class='moe-dash-title'>نظام تسجيل المخالفات والتعزيزات المدرسية</h1>
+                </div>
+            </div>
+            <div class='moe-dash-date'>📅 {current_date} | ⏰ {current_time}</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
-st.session_state.active_window = window_choice
+
+st.markdown("<div class='moe-switcher-bar'>", unsafe_allow_html=True)
+nav_col1, nav_col2 = st.columns(2)
+with nav_col1:
+  if st.button(
+      "📊 النافذة الرئيسية (التحليلات والسجلات)",
+      key="nav_main_btn",
+      type=(
+          "primary"
+          if st.session_state.active_window == "النافذة الرئيسية"
+          else "secondary"
+      ),
+      use_container_width=True,
+  ):
+    st.session_state.active_window = "النافذة الرئيسية"
+    st.rerun()
+
+with nav_col2:
+  if st.button(
+      "➕ إضافة تعزيز أو مخالفة",
+      key="nav_add_btn",
+      type=(
+          "primary"
+          if st.session_state.active_window == "إضافة تعزيز أو مخالفة"
+          else "secondary"
+      ),
+      use_container_width=True,
+  ):
+    st.session_state.active_window = "إضافة تعزيز أو مخالفة"
+    st.rerun()
+st.markdown("</div>", unsafe_allow_html=True)
 
 is_add_window = st.session_state.active_window == "إضافة تعزيز أو مخالفة"
 hero_heading = (
@@ -271,19 +319,6 @@ hero_subtext = (
 
 st.markdown(
     f"""
-    <div class='moe-dash-header'>
-        <div class='moe-dash-top'>
-            <div class='moe-dash-brand'>
-                <div class='moe-dash-emblem'>🇴🇲</div>
-                <div>
-                    <span class='moe-dash-sub'>سلطنة عمان — وزارة التعليم</span>
-                    <h1 class='moe-dash-title'>نظام تسجيل المخالفات والتعزيزات المدرسية</h1>
-                </div>
-            </div>
-            <div class='moe-dash-date'>📅 {current_date} | ⏰ {current_time}</div>
-        </div>
-    </div>
-
     <div class='moe-hero-bar'>
         <div>
             <h2 class='moe-hero-h2'>{hero_heading}</h2>
