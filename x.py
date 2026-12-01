@@ -25,7 +25,6 @@ def get_secret_pin(key_name, default_pin):
   return os.getenv(key_name, default_pin)
 
 
-ADD_PIN = get_secret_pin("ADD_PIN", "1234")
 ADMIN_PIN = get_secret_pin("ADMIN_PIN", "2013")
 
 if st.session_state.show_balloons:
@@ -226,7 +225,6 @@ st.markdown(
         font-weight: 700;
     }
 
-    div[data-testid='stFormSubmitButton'] > button,
     button[kind='primary'] {
         background-color: #002546 !important;
         color: #FFFFFF !important;
@@ -234,7 +232,6 @@ st.markdown(
         border-radius: 8px !important;
         font-weight: 700 !important;
     }
-    div[data-testid='stFormSubmitButton'] > button:hover,
     button[kind='primary']:hover {
         background-color: #0D3B66 !important;
     }
@@ -261,7 +258,7 @@ st.markdown(
     <div class='moe-hero-bar'>
         <div>
             <h2 class='moe-hero-h2'>لوحة تحليلات وتقارير السجل المدرسي</h2>
-            <p class='moe-hero-p'>مؤشرات الأداء السلوكي وتوزيع السجلات والبطاقات المسجلة للفصل الدراسي.</p>
+            <p class='moe-hero-p'>النافذة الرئيسية لعرض المؤشرات وتوزيع السجلات والبطاقات المسجلة.</p>
         </div>
     </div>
     """,
@@ -420,79 +417,6 @@ with right_col:
       unsafe_allow_html=True,
   )
 
-with st.form("data_form", clear_on_submit=True):
-  st.markdown(
-      "<div class='moe-panel-title'>📝 تسجيل بيان جديد (تعزيز / مخالفة)</div>",
-      unsafe_allow_html=True,
-  )
-
-  col_f1, col_f2, col_f3 = st.columns(3)
-  with col_f1:
-    record_type = st.selectbox("نوع السجل *", ["تعزيز", "مخالفة"])
-  with col_f2:
-    student_id = st.text_input(
-        "معرف / اسم الطالب *", placeholder="مثال: سالم بن حمد البلوشي"
-    )
-  with col_f3:
-    student_class = st.text_input("الفصل الدراسي *", placeholder="مثال: 10/2")
-
-  details = st.text_area(
-      "تفاصيل الواقعة والملاحظات *",
-      height=105,
-      placeholder=(
-          "اكتب وصفاً موضوعياً ودقيقاً لما حدث، مع ذكر مكان الواقعة والإجراء"
-          " أو التعزيز..."
-      ),
-  )
-
-  col_p1, col_p2 = st.columns(2)
-  with col_p1:
-    severity_level = st.selectbox(
-        "درجة المتابعة / الخطورة",
-        [
-            "بسيطة — تنبيه وتوجيه مباشر",
-            "متوسطة — إشعار ولي الأمر",
-            "جسيمة — إحالة للإدارة",
-        ],
-    )
-  with col_p2:
-    add_pin = st.text_input("رمز الحماية للإضافة *", type="password")
-
-  submitted = st.form_submit_button(
-      "💾 حفظ وتسجيل البيان", use_container_width=True
-  )
-
-  if submitted:
-    if add_pin != ADD_PIN:
-      st.error("رمز الحماية للإضافة غير صحيح.")
-    elif student_id.strip() and student_class.strip() and details.strip():
-      clean_id = student_id.replace("|", "/").strip()
-      clean_class = student_class.replace("|", "/").strip()
-      clean_details = (
-          f"{details.replace(chr(10), ' ').replace('|', '-').strip()} [{severity_level}]"
-      )
-
-      new_entry = (
-          f"النوع: {record_type} | المعرف: {clean_id} | التفاصيل:"
-          f" {clean_details} | التاريخ: {current_date} | الساعة: {current_time}"
-          f" | الفصل: {clean_class}\n"
-      )
-
-      with open(FILE_PATH, "a", encoding="utf-8") as f:
-        f.write(new_entry)
-
-      if record_type == "تعزيز":
-        st.session_state.show_balloons = True
-      elif record_type == "مخالفة":
-        st.session_state.show_rain = True
-
-      st.session_state.flash_msg = (
-          "✅ تم حفظ وتسجيل البيان في سجل الطالب بنجاح."
-      )
-      st.rerun()
-    else:
-      st.warning("⚠️ يرجى تعبئة جميع الحقول الإلزامية قبل الحفظ.")
-
 st.markdown("---")
 st.markdown("### 📋 السجلات المسجلة")
 
@@ -566,3 +490,6 @@ if lines:
       st.error("❌ الرمز المدخل غير صحيح. يرجى المحاولة مجدداً.")
 else:
   st.info("لا توجد سجلات مسجلة حتى الآن.")
+```[cite: 2]
+
+<FollowUp label="ما التعديل الذي تود إضافته على هذه النافذة الرئيسية؟" query="أضف تعديلاً محدداً على النافذة الرئيسية للسجل المدرسي."/>
