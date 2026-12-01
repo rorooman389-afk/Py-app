@@ -136,30 +136,4 @@ def render_card(line_text):
     else:
       st.markdown(
           f"<div class='glass-record-card border-neutral'>{line_text}</div>",
-          unsafe_allow_html=True,
-      )
-  except Exception:
-    st.markdown(
-        f"<div class='glass-record-card border-neutral'>{line_text}</div>",
-        unsafe_allow_html=True,
-    )
-
-
-violations_count = 0
-reinforcements_count = 0
-data = ""
-
-if os.path.exists("R.txt"):
-  with open("R.txt", "r", encoding="utf-8") as f:
-    data = f.read()
-  for line in data.splitlines():
-    if "النوع: مخالفة" in line:
-      violations_count += 1
-    elif "النوع: تعزيز" in line:
-      reinforcements_count += 1
-
-total_records = violations_count + reinforcements_count
-
-col1, col2, col3 = st.columns(3)
-col1.metric(label="📊 إجمالي السجلات", value=total_records)
-col2.metric(label="🌟 التعزيزات", value=reinforcements_count
+          unsafe_
