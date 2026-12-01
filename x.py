@@ -145,31 +145,7 @@ st.markdown(
         color: #FFFFFF;
     }}
 
-    .moe-section-card {{
-        background: #FFFFFF;
-        border: 1px solid #C3C6D0;
-        border-radius: 16px;
-        padding: 22px 24px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 10px rgba(26, 28, 31, 0.04);
-    }}
     .moe-section-title {{
         font-size: 18px;
         font-weight: 700;
-        color: #002546;
-        border-bottom: 1px solid #DFE2EC;
-        padding-bottom: 10px;
-        margin-bottom: 16px;
-    }}
-    .moe-hint {{
-        font-size: 12px;
-        color: #42474F;
-        margin-top: 4px;
-    }}
-
-    .glass-record-card {{
-        background: #FFFFFF;
-        border: 1px solid #DFE2EC;
-        padding: 16px 20px;
-        border-radius: 12px;
-        margin-bottom:
+        color
