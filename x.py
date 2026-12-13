@@ -8,14 +8,16 @@ st.set_page_config(
     layout="wide",
 )
 
-if "show_balloons" not in st.session_state:
-  st.session_state.show_balloons = False
-if "show_rain" not in st.session_state:
-  st.session_state.show_rain = False
-if "flash_msg" not in st.session_state:
-  st.session_state.flash_msg = None
-if "active_window" not in st.session_state:
-  st.session_state.active_window = "النافذة الرئيسية"
+# تهيئة متغيرات الجلسة
+defaults = {
+    "show_balloons": False,
+    "show_rain": False,
+    "flash_msg": None,
+    "active_window": "النافذة الرئيسية",
+}
+for k, v in defaults.items():
+  if k not in st.session_state:
+    st.session_state[k] = v
 
 
 def get_secret_pin(key_name, default_pin):
@@ -30,6 +32,7 @@ def get_secret_pin(key_name, default_pin):
 ADD_PIN = get_secret_pin("ADD_PIN", "1234")
 ADMIN_PIN = get_secret_pin("ADMIN_PIN", "2013")
 
+# المؤثرات البصرية عند الحفظ
 if st.session_state.show_balloons:
   st.balloons()
   st.session_state.show_balloons = False
@@ -37,33 +40,26 @@ if st.session_state.show_balloons:
 if st.session_state.show_rain:
   st.markdown(
       """
-      <style>
-      @keyframes rain-fall {
-          0% { transform: translateY(-10vh); opacity: 1; }
-          100% { transform: translateY(110vh); opacity: 0.2; }
-      }
-      .rain-drop {
-          position: fixed;
-          top: -10vh;
-          font-size: 24px;
-          z-index: 9999;
-          pointer-events: none;
-          animation: rain-fall 2.8s linear forwards;
-      }
-      </style>
-      <div class='rain-drop' style='left: 8%; animation-delay: 0.0s;'>💧</div>
-      <div class='rain-drop' style='left: 18%; animation-delay: 0.3s;'>🌧️</div>
-      <div class='rain-drop' style='left: 28%; animation-delay: 0.1s;'>💧</div>
-      <div class='rain-drop' style='left: 38%; animation-delay: 0.5s;'>💧</div>
-      <div class='rain-drop' style='left: 48%; animation-delay: 0.2s;'>🌧️</div>
-      <div class='rain-drop' style='left: 58%; animation-delay: 0.4s;'>💧</div>
-      <div class='rain-drop' style='left: 68%; animation-delay: 0.1s;'>💧</div>
-      <div class='rain-drop' style='left: 78%; animation-delay: 0.6s;'>🌧️</div>
-      <div class='rain-drop' style='left: 88%; animation-delay: 0.2s;'>💧</div>
-      <div class='rain-drop' style='left: 14%; animation-delay: 0.7s;'>💧</div>
-      <div class='rain-drop' style='left: 44%; animation-delay: 0.8s;'>💧</div>
-      <div class='rain-drop' style='left: 74%; animation-delay: 0.9s;'>💧</div>
-      """,
+        <style>
+        @keyframes rain-fall {
+            0% { transform: translateY(-10vh); opacity: 1; }
+            100% { transform: translateY(110vh); opacity: 0.2; }
+        }
+        .rain-drop {
+            position: fixed;
+            top: -10vh;
+            font-size: 24px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: rain-fall 2.8s linear forwards;
+        }
+        </style>
+        """
+      + "".join([
+          f"<div class='rain-drop' style='left: {8 + i*8}%; animation-delay:"
+          f" {(i%5)*0.2}s;'>{'🌧️' if i%3==1 else '💧'}</div>"
+          for i in range(11)
+      ]),
       unsafe_allow_html=True,
   )
   st.session_state.show_rain = False
@@ -73,6 +69,7 @@ now = datetime.now(oman_tz)
 current_date = now.strftime("%Y-%m-%d")
 current_time = now.strftime("%H:%M:%S")
 
+# التنسيقات العامة
 st.markdown(
     """
     <style>
@@ -120,18 +117,8 @@ st.markdown(
         font-size: 22px;
         flex-shrink: 0;
     }
-    .moe-dash-sub {
-        font-size: 12px;
-        font-weight: 500;
-        color: #81A6D7;
-        display: block;
-    }
-    .moe-dash-title {
-        font-size: 22px;
-        font-weight: 700;
-        margin: 2px 0 0 0;
-        color: #FFFFFF;
-    }
+    .moe-dash-sub { font-size: 12px; font-weight: 500; color: #81A6D7; display: block; }
+    .moe-dash-title { font-size: 22px; font-weight: 700; margin: 2px 0 0 0; color: #FFFFFF; }
     .moe-dash-date {
         background: #002546;
         border: 1px solid rgba(129, 166, 215, 0.35);
@@ -141,35 +128,9 @@ st.markdown(
         font-weight: 700;
         color: #FFFFFF;
     }
-
-    .moe-switcher-bar {
-        background: #FFFFFF;
-        border: 1px solid #C3C6D0;
-        border-radius: 14px;
-        padding: 10px 14px;
-        margin-bottom: 20px;
-        box-shadow: 0 2px 8px rgba(26, 28, 31, 0.04);
-    }
-
-    .moe-hero-bar {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 20px;
-    }
-    .moe-hero-h2 {
-        font-size: 28px;
-        font-weight: 700;
-        color: #1A1C1F;
-        margin: 0 0 4px 0;
-    }
-    .moe-hero-p {
-        font-size: 15px;
-        color: #42474F;
-        margin: 0;
-    }
+    .moe-hero-bar { margin: 16px 0 20px 0; }
+    .moe-hero-h2 { font-size: 26px; font-weight: 700; color: #1A1C1F; margin: 0 0 4px 0; }
+    .moe-hero-p { font-size: 15px; color: #42474F; margin: 0; }
 
     .moe-panel {
         background: #FFFFFF;
@@ -187,27 +148,10 @@ st.markdown(
         padding-bottom: 12px;
         margin-bottom: 16px;
     }
-    .moe-bar-row {
-        margin-bottom: 14px;
-    }
-    .moe-bar-meta {
-        display: flex;
-        justify-content: space-between;
-        font-size: 14px;
-        color: #1A1C1F;
-        margin-bottom: 6px;
-    }
-    .moe-bar-track {
-        width: 100%;
-        height: 12px;
-        border-radius: 999px;
-        background: #EEEDF2;
-        overflow: hidden;
-    }
-    .moe-bar-fill {
-        height: 100%;
-        border-radius: 999px;
-    }
+    .moe-bar-row { margin-bottom: 14px; }
+    .moe-bar-meta { display: flex; justify-content: space-between; font-size: 14px; color: #1A1C1F; margin-bottom: 6px; }
+    .moe-bar-track { width: 100%; height: 12px; border-radius: 999px; background: #EEEDF2; overflow: hidden; }
+    .moe-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
 
     .glass-record-card {
         background: #FFFFFF;
@@ -217,25 +161,11 @@ st.markdown(
         margin-bottom: 12px;
         box-shadow: 0 2px 8px rgba(26, 28, 31, 0.04);
     }
-    .border-positive {border-right: 5px solid #006C4E;}
-    .border-negative {border-right: 5px solid #BA1A1A;}
-    .border-neutral {border-right: 5px solid #125DB2;}
-    .pill-positive {
-        background: #87F8C9;
-        color: #002115;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 700;
-    }
-    .pill-negative {
-        background: #FFDAD5;
-        color: #930009;
-        padding: 4px 12px;
-        border-radius: 999px;
-        font-size: 13px;
-        font-weight: 700;
-    }
+    .border-positive { border-right: 5px solid #006C4E; }
+    .border-negative { border-right: 5px solid #BA1A1A; }
+    .border-neutral { border-right: 5px solid #125DB2; }
+    .pill-positive { background: #87F8C9; color: #002115; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .pill-negative { background: #FFDAD5; color: #930009; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 
     div[data-testid='stFormSubmitButton'] > button,
     button[kind='primary'] {
@@ -254,6 +184,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# الترويسة
 st.markdown(
     f"""
     <div class='moe-dash-header'>
@@ -272,7 +203,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.markdown("<div class='moe-switcher-bar'>", unsafe_allow_html=True)
+# أزرار التنقل بين النوافذ
 nav_col1, nav_col2 = st.columns(2)
 with nav_col1:
   if st.button(
@@ -301,7 +232,6 @@ with nav_col2:
   ):
     st.session_state.active_window = "إضافة تعزيز أو مخالفة"
     st.rerun()
-st.markdown("</div>", unsafe_allow_html=True)
 
 is_add_window = st.session_state.active_window == "إضافة تعزيز أو مخالفة"
 hero_heading = (
@@ -320,10 +250,8 @@ hero_subtext = (
 st.markdown(
     f"""
     <div class='moe-hero-bar'>
-        <div>
-            <h2 class='moe-hero-h2'>{hero_heading}</h2>
-            <p class='moe-hero-p'>{hero_subtext}</p>
-        </div>
+        <h2 class='moe-hero-h2'>{hero_heading}</h2>
+        <p class='moe-hero-p'>{hero_subtext}</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -350,8 +278,7 @@ def parse_record(line_text):
   return {"raw": line_text, "valid": False}
 
 
-def render_card(line_text):
-  rec = parse_record(line_text)
+def render_card(rec):
   if rec["valid"]:
     is_pos = rec["type"] == "تعزيز"
     b_cls = "border-positive" if is_pos else "border-negative"
@@ -373,7 +300,7 @@ def render_card(line_text):
     st.markdown(card_html, unsafe_allow_html=True)
   else:
     st.markdown(
-        f"<div class='glass-record-card border-neutral'>{line_text}</div>",
+        f"<div class='glass-record-card border-neutral'>{rec['raw']}</div>",
         unsafe_allow_html=True,
     )
 
@@ -387,14 +314,19 @@ if os.path.exists(FILE_PATH):
 lines = [line.strip() for line in data.splitlines() if line.strip()]
 parsed_records = [parse_record(line) for line in lines]
 
-violations_count = sum(1 for r in parsed_records if r.get("type") == "مخالفة")
-reinforcements_count = sum(1 for r in parsed_records if r.get("type") == "تعزيز")
+# حساب الإحصائيات بدقة (حصر الخطورة في المخالفات فقط)
+violations = [r for r in parsed_records if r.get("type") == "مخالفة"]
+reinforcements = [r for r in parsed_records if r.get("type") == "تعزيز"]
+
+violations_count = len(violations)
+reinforcements_count = len(reinforcements)
 total_records = len(lines)
+
 high_severity_count = sum(
-    1 for r in parsed_records if "جسيمة" in r.get("details", "")
+    1 for r in violations if "[جسيمة" in r.get("details", "")
 )
 medium_severity_count = sum(
-    1 for r in parsed_records if "متوسطة" in r.get("details", "")
+    1 for r in violations if "[متوسطة" in r.get("details", "")
 )
 low_severity_count = max(
     0, violations_count - high_severity_count - medium_severity_count
@@ -409,20 +341,25 @@ k4.metric(label="🚨 مخالفات جسيمة", value=high_severity_count)
 st.write("")
 
 if is_add_window:
+  # وضع اختيار النوع خارج الفورم لتحديث الخيارات ديناميكياً
+  record_type = st.radio(
+      "اختر نوع السجل المراد إضافته:",
+      ["تعزيز", "مخالفة"],
+      horizontal=True,
+  )
+
   with st.form("data_form", clear_on_submit=True):
     st.markdown(
-        "<div class='moe-panel-title'>👤 بيانات الطالب ونوع البيان</div>",
+        "<div class='moe-panel-title'>👤 بيانات الطالب</div>",
         unsafe_allow_html=True,
     )
 
-    col_f1, col_f2, col_f3 = st.columns(3)
+    col_f1, col_f2 = st.columns(2)
     with col_f1:
-      record_type = st.selectbox("نوع السجل *", ["تعزيز", "مخالفة"])
-    with col_f2:
       student_id = st.text_input(
           "معرف / اسم الطالب *", placeholder="مثال: سالم بن حمد البلوشي"
       )
-    with col_f3:
+    with col_f2:
       student_class = st.text_input("الفصل الدراسي *", placeholder="مثال: 10/2")
 
     st.markdown(
@@ -433,21 +370,30 @@ if is_add_window:
         "تفاصيل الواقعة والملاحظات *",
         height=110,
         placeholder=(
-            "اكتب وصفاً موضوعياً ودقيقاً لما حدث، مع ذكر مكان الواقعة والإجراء"
-            " أو التعزيز..."
+            "اكتب وصفاً موضوعياً ودقيقاً لما حدث، مع ذكر مكان الواقعة..."
         ),
     )
 
     col_p1, col_p2 = st.columns(2)
     with col_p1:
-      severity_level = st.selectbox(
-          "درجة المتابعة / الخطورة",
-          [
-              "بسيطة — تنبيه وتوجيه مباشر",
-              "متوسطة — إشعار ولي الأمر",
-              "جسيمة — إحالة للإدارة",
-          ],
-      )
+      if record_type == "مخالفة":
+        level_label = st.selectbox(
+            "درجة الخطورة / المتابعة",
+            [
+                "بسيطة — تنبيه وتوجيه مباشر",
+                "متوسطة — إشعار ولي الأمر",
+                "جسيمة — إحالة للإدارة",
+            ],
+        )
+      else:
+        level_label = st.selectbox(
+            "مجال التعزيز",
+            [
+                "تفوق ومشاركة صفية",
+                "انضباط والتزام سلوكي",
+                "مبادرة وتعاون طلابي",
+            ],
+        )
     with col_p2:
       add_pin = st.text_input("رمز الحماية للإضافة *", type="password")
 
@@ -457,12 +403,12 @@ if is_add_window:
 
     if submitted:
       if add_pin != ADD_PIN:
-        st.error("رمز الحماية للإضافة غير صحيح.")
+        st.error("❌ رمز الحماية للإضافة غير صحيح.")
       elif student_id.strip() and student_class.strip() and details.strip():
         clean_id = student_id.replace("|", "/").strip()
         clean_class = student_class.replace("|", "/").strip()
         clean_details = (
-            f"{details.replace(chr(10), ' ').replace('|', '-').strip()} [{severity_level}]"
+            f"{details.replace(chr(10), ' ').replace('|', '-').strip()} [{level_label}]"
         )
 
         new_entry = (
@@ -476,7 +422,7 @@ if is_add_window:
 
         if record_type == "تعزيز":
           st.session_state.show_balloons = True
-        elif record_type == "مخالفة":
+        else:
           st.session_state.show_rain = True
 
         st.session_state.flash_msg = (
@@ -525,6 +471,22 @@ else:
     )
 
   with right_col:
+    low_pct = (
+        round((low_severity_count / violations_count) * 100)
+        if violations_count
+        else 0
+    )
+    med_pct = (
+        round((medium_severity_count / violations_count) * 100)
+        if violations_count
+        else 0
+    )
+    high_pct = (
+        round((high_severity_count / violations_count) * 100)
+        if violations_count
+        else 0
+    )
+
     st.markdown(
         f"""
         <div class='moe-panel'>
@@ -532,28 +494,28 @@ else:
             <div class='moe-bar-row'>
                 <div class='moe-bar-meta'>
                     <span>بسيطة</span>
-                    <span><strong>{low_severity_count}</strong></span>
+                    <span><strong>{low_severity_count}</strong> ({low_pct}%)</span>
                 </div>
                 <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {min(100, low_severity_count * 10)}%; background: #002546;'></div>
+                    <div class='moe-bar-fill' style='width: {low_pct}%; background: #002546;'></div>
                 </div>
             </div>
             <div class='moe-bar-row'>
                 <div class='moe-bar-meta'>
                     <span>متوسطة</span>
-                    <span><strong>{medium_severity_count}</strong></span>
+                    <span><strong>{medium_severity_count}</strong> ({med_pct}%)</span>
                 </div>
                 <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {min(100, medium_severity_count * 15)}%; background: #9B4500;'></div>
+                    <div class='moe-bar-fill' style='width: {med_pct}%; background: #9B4500;'></div>
                 </div>
             </div>
             <div class='moe-bar-row' style='margin-bottom: 0;'>
                 <div class='moe-bar-meta'>
                     <span>جسيمة</span>
-                    <span><strong>{high_severity_count}</strong></span>
+                    <span><strong>{high_severity_count}</strong> ({high_pct}%)</span>
                 </div>
                 <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {min(100, high_severity_count * 20)}%; background: #BA1A1A;'></div>
+                    <div class='moe-bar-fill' style='width: {high_pct}%; background: #BA1A1A;'></div>
                 </div>
             </div>
         </div>
@@ -564,30 +526,65 @@ else:
 st.markdown("---")
 st.markdown("### 📋 السجلات المسجلة")
 
-if lines:
-  filter_type = st.radio(
-      "تصفية عرض السجلات:",
-      ["الكل", "تعزيز", "مخالفة"],
-      horizontal=True,
-  )
+if parsed_records:
+  f_col1, f_col2, f_col3 = st.columns([2, 2, 1])
+  with f_col1:
+    search_query = st.text_input(
+        "🔍 بحث باسم الطالب أو التفاصيل:",
+        placeholder="اكتب للبحث...",
+    ).strip()
+  with f_col2:
+    all_classes = sorted(
+        list(set(r["class"] for r in parsed_records if r.get("valid")))
+    )
+    selected_class = st.selectbox("🏫 تصفية حسب الفصل:", ["الكل"] + all_classes)
+  with f_col3:
+    filter_type = st.selectbox("📌 النوع:", ["الكل", "تعزيز", "مخالفة"])
 
-  filtered_lines = [
-      line
-      for line in reversed(lines)
-      if filter_type == "الكل" or f"النوع: {filter_type}" in line
-  ]
+  filtered_records = []
+  for rec in reversed(parsed_records):
+    if filter_type != "الكل" and rec.get("type") != filter_type:
+      continue
+    if selected_class != "الكل" and rec.get("class") != selected_class:
+      continue
+    if search_query and search_query not in rec.get("raw", ""):
+      continue
+    filtered_records.append(rec)
 
-  for line in filtered_lines:
-    render_card(line)
+  st.caption(f"عرض {len(filtered_records)} من أصل {total_records} سجل")
+
+  for rec in filtered_records:
+    render_card(rec)
 
   st.markdown("")
-  st.download_button(
-      label="📥 تحميل ملف السجلات (TXT)",
-      data="\n".join(lines) + "\n",
-      file_name="school_records.txt",
-      mime="text/plain",
-      use_container_width=True,
-  )
+  dl_col1, dl_col2 = st.columns(2)
+  with dl_col1:
+    st.download_button(
+        label="📥 تحميل السجلات نصياً (TXT)",
+        data="\n".join(lines) + "\n",
+        file_name=f"school_records_{current_date}.txt",
+        mime="text/plain",
+        use_container_width=True,
+    )
+  with dl_col2:
+    # تجهيز ملف CSV متوافق مع Excel باللغة العربية
+    csv_lines = ["النوع,المعرف,الفصل,التفاصيل,التاريخ,الساعة"]
+    for r in parsed_records:
+      if r.get("valid"):
+        row = [
+            f'"{r[k]}"'
+            for k in ["type", "id", "class", "details", "date", "time"]
+        ]
+        csv_lines.append(",".join(row))
+    csv_data = ("\n".join(csv_lines)).encode("utf-8-sig")
+
+    st.download_button(
+        label="📊 تصدير جدول البيانات (Excel / CSV)",
+        data=csv_data,
+        file_name=f"school_records_{current_date}.csv",
+        mime="text/csv",
+        use_container_width=True,
+    )
 
   st.markdown("")
   with st.expander("🔒 إدارة وحذف السجلات"):
