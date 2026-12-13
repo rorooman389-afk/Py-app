@@ -8,7 +8,6 @@ st.set_page_config(
     layout="wide",
 )
 
-# تهيئة متغيرات الجلسة
 defaults = {
     "show_balloons": False,
     "show_rain": False,
@@ -32,7 +31,6 @@ def get_secret_pin(key_name, default_pin):
 ADD_PIN = get_secret_pin("ADD_PIN", "1234")
 ADMIN_PIN = get_secret_pin("ADMIN_PIN", "2013")
 
-# المؤثرات البصرية عند الحفظ
 if st.session_state.show_balloons:
   st.balloons()
   st.session_state.show_balloons = False
@@ -69,7 +67,6 @@ now = datetime.now(oman_tz)
 current_date = now.strftime("%Y-%m-%d")
 current_time = now.strftime("%H:%M:%S")
 
-# التنسيقات العامة
 st.markdown(
     """
     <style>
@@ -132,6 +129,21 @@ st.markdown(
     .moe-hero-h2 { font-size: 26px; font-weight: 700; color: #1A1C1F; margin: 0 0 4px 0; }
     .moe-hero-p { font-size: 15px; color: #42474F; margin: 0; }
 
+    .moe-type-strip-box {
+        background: #FFFFFF;
+        border: 1px solid #C3C6D0;
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(26, 28, 31, 0.04);
+    }
+    .moe-type-strip-label {
+        font-size: 15px;
+        font-weight: 700;
+        color: #002546;
+        margin-bottom: 8px;
+    }
+
     .moe-panel {
         background: #FFFFFF;
         border: 1px solid #C3C6D0;
@@ -184,7 +196,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# الترويسة
 st.markdown(
     f"""
     <div class='moe-dash-header'>
@@ -203,7 +214,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# أزرار التنقل بين النوافذ
 nav_col1, nav_col2 = st.columns(2)
 with nav_col1:
   if st.button(
@@ -314,7 +324,6 @@ if os.path.exists(FILE_PATH):
 lines = [line.strip() for line in data.splitlines() if line.strip()]
 parsed_records = [parse_record(line) for line in lines]
 
-# حساب الإحصائيات بدقة (حصر الخطورة في المخالفات فقط)
 violations = [r for r in parsed_records if r.get("type") == "مخالفة"]
 reinforcements = [r for r in parsed_records if r.get("type") == "تعزيز"]
 
@@ -340,294 +349,28 @@ k4.metric(label="🚨 مخالفات جسيمة", value=high_severity_count)
 
 st.write("")
 
+
+def render_record_type_strip():
+  options = ["🌟 تعزيز", "⚠️ مخالفة"]
+  if hasattr(st, "segmented_control"):
+    picked = st.segmented_control(
+        "اختر نوع السجل من الشريط:",
+        options=options,
+        default="🌟 تعزيز",
+        selection_mode="single",
+        key="record_type_strip",
+    )
+    chosen = picked or "🌟 تعزيز"
+  else:
+    chosen = st.radio(
+        "اختر نوع السجل من الشريط:",
+        options=options,
+        horizontal=True,
+        key="record_type_strip",
+    )
+  return "تعزيز" if "تعزيز" in chosen else "مخالفة"
+
+
 if is_add_window:
-  # وضع اختيار النوع خارج الفورم لتحديث الخيارات ديناميكياً
-  record_type = st.radio(
-      "اختر نوع السجل المراد إضافته:",
-      ["تعزيز", "مخالفة"],
-      horizontal=True,
-  )
-
-  with st.form("data_form", clear_on_submit=True):
-    st.markdown(
-        "<div class='moe-panel-title'>👤 بيانات الطالب</div>",
-        unsafe_allow_html=True,
-    )
-
-    col_f1, col_f2 = st.columns(2)
-    with col_f1:
-      student_id = st.text_input(
-          "معرف / اسم الطالب *", placeholder="مثال: سالم بن حمد البلوشي"
-      )
-    with col_f2:
-      student_class = st.text_input("الفصل الدراسي *", placeholder="مثال: 10/2")
-
-    st.markdown(
-        "<div class='moe-panel-title' style='margin-top: 18px;'>📝 وصف الواقعة ورمز التحقق</div>",
-        unsafe_allow_html=True,
-    )
-    details = st.text_area(
-        "تفاصيل الواقعة والملاحظات *",
-        height=110,
-        placeholder=(
-            "اكتب وصفاً موضوعياً ودقيقاً لما حدث، مع ذكر مكان الواقعة..."
-        ),
-    )
-
-    col_p1, col_p2 = st.columns(2)
-    with col_p1:
-      if record_type == "مخالفة":
-        level_label = st.selectbox(
-            "درجة الخطورة / المتابعة",
-            [
-                "بسيطة — تنبيه وتوجيه مباشر",
-                "متوسطة — إشعار ولي الأمر",
-                "جسيمة — إحالة للإدارة",
-            ],
-        )
-      else:
-        level_label = st.selectbox(
-            "مجال التعزيز",
-            [
-                "تفوق ومشاركة صفية",
-                "انضباط والتزام سلوكي",
-                "مبادرة وتعاون طلابي",
-            ],
-        )
-    with col_p2:
-      add_pin = st.text_input("رمز الحماية للإضافة *", type="password")
-
-    submitted = st.form_submit_button(
-        "💾 حفظ وتسجيل البيان", use_container_width=True
-    )
-
-    if submitted:
-      if add_pin != ADD_PIN:
-        st.error("❌ رمز الحماية للإضافة غير صحيح.")
-      elif student_id.strip() and student_class.strip() and details.strip():
-        clean_id = student_id.replace("|", "/").strip()
-        clean_class = student_class.replace("|", "/").strip()
-        clean_details = (
-            f"{details.replace(chr(10), ' ').replace('|', '-').strip()} [{level_label}]"
-        )
-
-        new_entry = (
-            f"النوع: {record_type} | المعرف: {clean_id} | التفاصيل:"
-            f" {clean_details} | التاريخ: {current_date} | الساعة:"
-            f" {current_time} | الفصل: {clean_class}\n"
-        )
-
-        with open(FILE_PATH, "a", encoding="utf-8") as f:
-          f.write(new_entry)
-
-        if record_type == "تعزيز":
-          st.session_state.show_balloons = True
-        else:
-          st.session_state.show_rain = True
-
-        st.session_state.flash_msg = (
-            "✅ تم حفظ وتسجيل البيان في سجل الطالب بنجاح."
-        )
-        st.rerun()
-      else:
-        st.warning("⚠️ يرجى تعبئة جميع الحقول الإلزامية قبل الحفظ.")
-else:
-  left_col, right_col = st.columns([7, 5])
-
-  with left_col:
-    pos_pct = (
-        round((reinforcements_count / total_records) * 100)
-        if total_records
-        else 0
-    )
-    neg_pct = (
-        round((violations_count / total_records) * 100) if total_records else 0
-    )
-    st.markdown(
-        f"""
-        <div class='moe-panel'>
-            <div class='moe-panel-title'>📊 توزيع السجلات حسب النوع</div>
-            <div class='moe-bar-row'>
-                <div class='moe-bar-meta'>
-                    <span>🌟 التعزيزات الإيجابية</span>
-                    <span><strong>{reinforcements_count}</strong> ({pos_pct}%)</span>
-                </div>
-                <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {pos_pct}%; background: #006C4E;'></div>
-                </div>
-            </div>
-            <div class='moe-bar-row' style='margin-bottom: 0;'>
-                <div class='moe-bar-meta'>
-                    <span>⚠️ المخالفات السلوكية</span>
-                    <span><strong>{violations_count}</strong> ({neg_pct}%)</span>
-                </div>
-                <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {neg_pct}%; background: #BA1A1A;'></div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-  with right_col:
-    low_pct = (
-        round((low_severity_count / violations_count) * 100)
-        if violations_count
-        else 0
-    )
-    med_pct = (
-        round((medium_severity_count / violations_count) * 100)
-        if violations_count
-        else 0
-    )
-    high_pct = (
-        round((high_severity_count / violations_count) * 100)
-        if violations_count
-        else 0
-    )
-
-    st.markdown(
-        f"""
-        <div class='moe-panel'>
-            <div class='moe-panel-title'>🎯 توزيع المخالفات حسب درجة الخطورة</div>
-            <div class='moe-bar-row'>
-                <div class='moe-bar-meta'>
-                    <span>بسيطة</span>
-                    <span><strong>{low_severity_count}</strong> ({low_pct}%)</span>
-                </div>
-                <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {low_pct}%; background: #002546;'></div>
-                </div>
-            </div>
-            <div class='moe-bar-row'>
-                <div class='moe-bar-meta'>
-                    <span>متوسطة</span>
-                    <span><strong>{medium_severity_count}</strong> ({med_pct}%)</span>
-                </div>
-                <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {med_pct}%; background: #9B4500;'></div>
-                </div>
-            </div>
-            <div class='moe-bar-row' style='margin-bottom: 0;'>
-                <div class='moe-bar-meta'>
-                    <span>جسيمة</span>
-                    <span><strong>{high_severity_count}</strong> ({high_pct}%)</span>
-                </div>
-                <div class='moe-bar-track'>
-                    <div class='moe-bar-fill' style='width: {high_pct}%; background: #BA1A1A;'></div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-st.markdown("---")
-st.markdown("### 📋 السجلات المسجلة")
-
-if parsed_records:
-  f_col1, f_col2, f_col3 = st.columns([2, 2, 1])
-  with f_col1:
-    search_query = st.text_input(
-        "🔍 بحث باسم الطالب أو التفاصيل:",
-        placeholder="اكتب للبحث...",
-    ).strip()
-  with f_col2:
-    all_classes = sorted(
-        list(set(r["class"] for r in parsed_records if r.get("valid")))
-    )
-    selected_class = st.selectbox("🏫 تصفية حسب الفصل:", ["الكل"] + all_classes)
-  with f_col3:
-    filter_type = st.selectbox("📌 النوع:", ["الكل", "تعزيز", "مخالفة"])
-
-  filtered_records = []
-  for rec in reversed(parsed_records):
-    if filter_type != "الكل" and rec.get("type") != filter_type:
-      continue
-    if selected_class != "الكل" and rec.get("class") != selected_class:
-      continue
-    if search_query and search_query not in rec.get("raw", ""):
-      continue
-    filtered_records.append(rec)
-
-  st.caption(f"عرض {len(filtered_records)} من أصل {total_records} سجل")
-
-  for rec in filtered_records:
-    render_card(rec)
-
-  st.markdown("")
-  dl_col1, dl_col2 = st.columns(2)
-  with dl_col1:
-    st.download_button(
-        label="📥 تحميل السجلات نصياً (TXT)",
-        data="\n".join(lines) + "\n",
-        file_name=f"school_records_{current_date}.txt",
-        mime="text/plain",
-        use_container_width=True,
-    )
-  with dl_col2:
-    # تجهيز ملف CSV متوافق مع Excel باللغة العربية
-    csv_lines = ["النوع,المعرف,الفصل,التفاصيل,التاريخ,الساعة"]
-    for r in parsed_records:
-      if r.get("valid"):
-        row = [
-            f'"{r[k]}"'
-            for k in ["type", "id", "class", "details", "date", "time"]
-        ]
-        csv_lines.append(",".join(row))
-    csv_data = ("\n".join(csv_lines)).encode("utf-8-sig")
-
-    st.download_button(
-        label="📊 تصدير جدول البيانات (Excel / CSV)",
-        data=csv_data,
-        file_name=f"school_records_{current_date}.csv",
-        mime="text/csv",
-        use_container_width=True,
-    )
-
-  st.markdown("")
-  with st.expander("🔒 إدارة وحذف السجلات"):
-    entered_pin = st.text_input(
-        "أدخل رمز الحماية (PIN):", type="password", key="admin_pin_input"
-    )
-
-    if entered_pin == ADMIN_PIN:
-      st.success("✅ تم فتح لوحة التحكم بنجاح!")
-      indexed_lines = list(enumerate(lines))
-      selected_idx = st.selectbox(
-          "اختر السجل المراد حذفه:",
-          options=[i for i, _ in indexed_lines],
-          format_func=lambda i: (
-              f"#{i + 1}: {lines[i][:65]}..."
-              if len(lines[i]) > 65
-              else f"#{i + 1}: {lines[i]}"
-          ),
-      )
-
-      if st.button("حذف السجل المحدد", type="primary", use_container_width=True):
-        updated_lines = [l for i, l in indexed_lines if i != selected_idx]
-        with open(FILE_PATH, "w", encoding="utf-8") as f:
-          f.write("\n".join(updated_lines) + ("\n" if updated_lines else ""))
-        st.session_state.flash_msg = "تم حذف السجل المحدد بنجاح!"
-        st.rerun()
-
-      st.markdown("---")
-      confirm_delete_all = st.checkbox(
-          "أؤكد رغبتي في حذف ملف السجلات بالكامل نهائياً",
-          key="confirm_delete_all_cb",
-      )
-      if st.button(
-          "حذف ملف السجلات بالكامل",
-          type="secondary",
-          use_container_width=True,
-          disabled=not confirm_delete_all,
-      ):
-        if os.path.exists(FILE_PATH):
-          os.remove(FILE_PATH)
-        st.session_state.flash_msg = "تم حذف ملف السجلات بالكامل!"
-        st.rerun()
-    elif entered_pin:
-      st.error("❌ الرمز المدخل غير صحيح. يرجى المحاولة مجدداً.")
-else:
-  st.info("لا توجد سجلات مسجلة حتى الآن.")
+  st.markdown(
+      "<div class='moe-type-strip-box'><div class='moe-type-strip-label'>📌
