@@ -28,8 +28,8 @@ def get_secret_pin(key_name, default_pin):
   return os.getenv(key_name, default_pin)
 
 
-ADD_PIN = get_secret_pin("ADD_PIN", "1234")
-ADMIN_PIN = get_secret_pin("ADMIN_PIN", "2013")
+ADD_PIN = get_secret_pin("ADD_PIN", "2013")
+ADMIN_PIN = get_secret_pin("ADMIN_PIN", "1935")
 
 if st.session_state.show_balloons:
   st.balloons()
